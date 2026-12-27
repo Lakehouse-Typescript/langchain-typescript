@@ -2,6 +2,14 @@
   "name": "langchain-typescript",
   "version": "0.1.0",
   "description": "Compose chat models, typed tools, memory and document retrieval in TypeScript.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakehouse-Typescript/langchain-typescript.git"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/langchain-typescript",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/langchain-typescript/issues"
+  },
   "license": "Apache-2.0",
   "keywords": [
     "langchain",
