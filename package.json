@@ -1,0 +1,119 @@
+{
+  "name": "langchain-typescript",
+  "version": "0.1.0",
+  "description": "Compose chat models, typed tools, memory and document retrieval in TypeScript.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "langchain",
+    "typescript",
+    "retrieval",
+    "embeddings",
+    "tools",
+    "streaming",
+    "ollama"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./errors": {
+      "types": "./dist/error-catalog.d.ts",
+      "default": "./dist/error-catalog.js"
+    },
+    "./package.json": "./package.json",
+    "./chains": {
+      "types": "./dist/chains.d.ts",
+      "default": "./dist/chains.js"
+    },
+    "./chat_models": {
+      "types": "./dist/chat_models.d.ts",
+      "default": "./dist/chat_models.js"
+    },
+    "./documents": {
+      "types": "./dist/documents.d.ts",
+      "default": "./dist/documents.js"
+    },
+    "./embeddings": {
+      "types": "./dist/embeddings.d.ts",
+      "default": "./dist/embeddings.js"
+    },
+    "./history": {
+      "types": "./dist/history.d.ts",
+      "default": "./dist/history.js"
+    },
+    "./messages": {
+      "types": "./dist/messages.d.ts",
+      "default": "./dist/messages.js"
+    },
+    "./output_parsers": {
+      "types": "./dist/output_parsers.d.ts",
+      "default": "./dist/output_parsers.js"
+    },
+    "./prompts": {
+      "types": "./dist/prompts.d.ts",
+      "default": "./dist/prompts.js"
+    },
+    "./providers": {
+      "types": "./dist/providers.d.ts",
+      "default": "./dist/providers.js"
+    },
+    "./retrievers": {
+      "types": "./dist/retrievers.d.ts",
+      "default": "./dist/retrievers.js"
+    },
+    "./runnables": {
+      "types": "./dist/runnables.d.ts",
+      "default": "./dist/runnables.js"
+    },
+    "./text_splitter": {
+      "types": "./dist/text_splitter.d.ts",
+      "default": "./dist/text_splitter.js"
+    },
+    "./tools": {
+      "types": "./dist/tools.d.ts",
+      "default": "./dist/tools.js"
+    },
+    "./vectorstores": {
+      "types": "./dist/vectorstores.d.ts",
+      "default": "./dist/vectorstores.js"
+    }
+  },
+  "files": [
+    "dist",
+    "examples",
+    "FEATURES.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.check.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:reference": "npm run build && node scripts/reference.mjs",
+    "test:models": "npm run build && node scripts/models.mjs",
+    "test:package": "node scripts/package.mjs",
+    "format": "prettier --write src test scripts examples package.json tsconfig*.json",
+    "format:check": "prettier --check src test scripts examples package.json tsconfig*.json",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "ajv": ">=8.12",
+    "zod": ">=4.0"
+  },
+  "devDependencies": {
+    "@types/node": ">=22",
+    "prettier": ">=3",
+    "typescript": ">=5.9"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 108,
+    "trailingComma": "all"
+  }
+}
