@@ -6,7 +6,7 @@
     "type": "git",
     "url": "git+https://github.com/Lakehouse-Typescript/langchain-typescript.git"
   },
-  "homepage": "https://github.com/Lakehouse-Typescript/langchain-typescript",
+  "homepage": "https://github.com/Lakehouse-Typescript/langchain-typescript#readme",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/langchain-typescript/issues"
   },
@@ -97,7 +97,8 @@
   "files": [
     "dist",
     "examples",
-    "FEATURES.md"
+    "FEATURES.md",
+    "GUIDE.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

@@ -15,7 +15,7 @@ try {
   for (const file of packed.files) {
     assert.match(
       file.path,
-      /^(dist\/.+\.([dm]\.)?js|dist\/.+\.d\.ts|examples\/.+\.mjs|README\.md|FEATURES\.md|LICENSE|package\.json)$/,
+      /^(dist\/.+\.([dm]\.)?js|dist\/.+\.d\.ts|examples\/.+\.mjs|README\.md|FEATURES\.md|GUIDE\.md|LICENSE|package\.json)$/,
     );
   }
   await writeFile(join(root, 'package.json'), JSON.stringify({ type: 'module', private: true }));
@@ -28,7 +28,7 @@ try {
     '@types/node@>=22',
   ]);
   const installed = join(root, 'node_modules', manifest.name);
-  for (const path of ['README.md', 'FEATURES.md', 'LICENSE'])
+  for (const path of ['README.md', 'FEATURES.md', 'GUIDE.md', 'LICENSE'])
     assert.ok((await readFile(join(installed, path))).length);
   for (const [example, output] of [
     ['search', '[storage]'],
