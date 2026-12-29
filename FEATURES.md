@@ -70,13 +70,15 @@ Turns save on successful completion. Consume the whole stream to commit a turn. 
 | `/documents` | `Document`, `TextLoader`, `JSONLoader`, `DirectoryLoader` |
 | `/text_splitter` | `CharacterTextSplitter`, `RecursiveCharacterTextSplitter`, `MarkdownTextSplitter` |
 | `/embeddings` | `HashEmbeddings`, `OpenAIEmbeddings`, `OllamaEmbeddings`, `CacheBackedEmbeddings` |
-| `/vectorstores` | `MemoryVectorStore`, `VectorStoreRetriever`, `cosineSimilarity` |
+| `/vectorstores` | `MemoryVectorStore`, `VectorStoreRetriever`, `cosineSimilarity`, `rerankByCosine` |
 | `/retrievers` | `BaseRetriever`, `BM25Retriever`, `EnsembleRetriever` |
 | `/chains` | `createStuffDocumentsChain`, `createHistoryAwareRetriever`, `createRetrievalChain` |
 
 `DirectoryLoader` visits regular files in name order and supports text, Markdown, and JSON by default. JSON pointers select subtrees of string values. Splitters attach one-based inclusive `metadata.loc.lines`. They measure UTF-16 length by default and keep Unicode code points whole. Character splitting treats each separator-delimited unit as indivisible. Recursive splitting falls back from paragraphs to lines, spaces, then code points.
 
 `HashEmbeddings` measures shared tokens with signed feature hashing. For semantic search choose a trained model. The embedding cache has a bounded least-recently-used policy, separate query and document keys, and batch deduplication.
+
+Remote embedding clients group repeated text across batches and keep response indexes aligned with the input. [Float32 embeddings](GUIDE.md#use-float32-embeddings) pass directly into vector search. OpenAI-compatible endpoints can send packed rows as base64.
 
 `MemoryVectorStore` performs exact cosine search over normalized dense vectors. It validates the entire batch before writing, replaces existing IDs, and supplies IDs for new documents. Use `save(path)` and `MemoryVectorStore.load(path, embeddings)` for JSON snapshots. Reopen with the same embedding model and dimensions. Snapshots contain the document text, JSON-compatible metadata, IDs, and normalized vectors.
 

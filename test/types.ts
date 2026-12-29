@@ -11,7 +11,9 @@ import {
   createStuffDocumentsChain,
   Document,
   HashEmbeddings,
+  OpenAIEmbeddings,
   MemoryVectorStore,
+  rerankByCosine,
   RunnableLambda,
   RunnableMap,
   RunnablePassthrough,
@@ -22,6 +24,8 @@ import {
 } from 'langchain-typescript';
 
 function expect<T>(_value: T): void {}
+const shortlist = [{ id: 9_007_199_254_740_993n, row: Float32Array.of(1, 2) }];
+expect<[(typeof shortlist)[number], number][]>(rerankByCosine([1, 2], shortlist, (hit) => hit.row, 1));
 const model = new ChatOllama({ model: 'tiny' });
 const prompt = ChatPromptTemplate.fromMessages<{ query: string }>([
   ['system', 'Be brief'],
@@ -89,3 +93,11 @@ transform.invoke({ count: 3 });
 expect<Promise<{ tool_call_id: string }>>(
   sum.invoke({ type: 'tool_call', id: '1', name: 'sum', args: { a: 1, b: 2 } }),
 );
+
+const remote = new OpenAIEmbeddings({ model: 'tiny', encodingFormat: 'base64' });
+const vectors = await remote.embedDocumentsFloat32(['hi'] as const);
+expect<Float32Array[]>(vectors);
+expect<Promise<number[][]>>(remote.embedDocuments(['hi']));
+expect<Promise<string[]>>(store.addVectors(vectors, [new Document({ pageContent: 'hi' })]));
+const queryVector = await remote.embedQueryFloat32('hi');
+expect<Promise<[Document, number][]>>(store.similaritySearchVectorWithScore(queryVector));

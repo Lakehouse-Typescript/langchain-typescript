@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { Document, copyDocument } from './documents.js';
-import { normalize, validateVectors, type EmbeddingsInterface } from './embeddings.js';
+import {
+  normalize,
+  validateVectors,
+  type EmbeddingVector,
+  type EmbeddingsInterface,
+} from './embeddings.js';
 import { BaseRetriever } from './retrievers.js';
 import { integer, record, type Dict, type RunnableConfig } from './runtime.js';
 
@@ -30,12 +35,45 @@ interface Candidate extends Row {
 function dot(a: number[], b: number[]) {
   let sum = 0;
   for (let i = 0; i < a.length; i++) sum += a[i]! * b[i]!;
+  // A normalized vector can have a squared length just below one. Preserve
+  // exact self matches at threshold 1 without rounding close neighbours up.
+  if (sum < 1 && sum > 1 - Number.EPSILON * a.length * 2 && a.every((v, i) => v === b[i])) return 1;
   return Math.max(-1, Math.min(1, sum));
 }
-export function cosineSimilarity(left: number[], right: number[]) {
-  validateVectors([left, right], 2);
+export function cosineSimilarity(left: EmbeddingVector, right: EmbeddingVector) {
+  validateVectors([left, right], 2, undefined, true);
   return dot(normalize(left), normalize(right));
 }
+
+/** Rescore a shortlist using the original embeddings. Equal scores retain input order. */
+export function rerankByCosine<T>(
+  query: EmbeddingVector,
+  hits: Iterable<T>,
+  vectorFor: (hit: T) => EmbeddingVector,
+  k = 4,
+): [T, number][] {
+  integer(k, 'k', 0);
+  validateVectors([query], 1, undefined, true);
+  if (!k) return [];
+  const unit = normalize(query);
+  const best: [T, number][] = [];
+  const byScore = (a: [T, number], b: [T, number]) => b[1] - a[1];
+  let cutoff = -Infinity;
+  for (const hit of hits) {
+    const row = vectorFor(hit);
+    validateVectors([row], 1, unit.length, true);
+    const score = dot(unit, normalize(row));
+    if (score <= cutoff) continue;
+    best.push([hit, score]);
+    if (best.length === 2 * k) {
+      best.sort(byScore);
+      best.length = k;
+      cutoff = best[k - 1]![1];
+    }
+  }
+  return best.sort(byScore).slice(0, k);
+}
+
 function matcher(filter: DocumentFilter) {
   if (typeof filter === 'function') return (doc: Document) => filter(copyDocument(doc));
   const entries = Object.entries(filter);
@@ -110,19 +148,20 @@ export class MemoryVectorStore {
     options.signal?.throwIfAborted();
     if (!docs.length) return [];
     const snapshot = docs.map(copyDocument);
+    const ids = options.ids?.slice();
     const vectors = await this.embeddings.embedDocuments(
       snapshot.map((d) => d.pageContent),
       options,
     );
     options.signal?.throwIfAborted();
-    return this.addVectors(vectors, snapshot, options);
+    return this.addVectors(vectors, snapshot, { ids });
   }
   async addVectors(
-    vectors: number[][],
+    vectors: readonly EmbeddingVector[],
     docs: Document[],
     options: { ids?: string[] } = {},
   ): Promise<string[]> {
-    validateVectors(vectors, docs.length, this.dimensions);
+    validateVectors(vectors, docs.length, this.dimensions, true);
     if (options.ids && options.ids.length !== docs.length) throw new Error('Supply one id per document');
     const staged = new Map<string, Row>();
     for (const [i, doc] of docs.entries()) {
@@ -156,9 +195,14 @@ export class MemoryVectorStore {
     else throw new Error('Supply ids, a filter, or deleteAll');
     if (!this.rows.size) this.dimensions = undefined;
   }
-  private rank(query: number[], k: number, filter?: DocumentFilter, threshold = -Infinity): Candidate[] {
+  private rank(
+    query: EmbeddingVector,
+    k: number,
+    filter?: DocumentFilter,
+    threshold = -Infinity,
+  ): Candidate[] {
     integer(k, 'k', 0);
-    validateVectors([query], 1, this.dimensions);
+    validateVectors([query], 1, this.dimensions, true);
     if (!k) return [];
     const vector = normalize(query);
     const matches = filter && matcher(filter);
@@ -182,7 +226,7 @@ export class MemoryVectorStore {
     return candidates.sort(byScore).slice(0, k);
   }
   async similaritySearchVectorWithScore(
-    query: number[],
+    query: EmbeddingVector,
     k = 4,
     filter?: DocumentFilter,
   ): Promise<[Document, number][]> {

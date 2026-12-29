@@ -1,12 +1,12 @@
-# LangChain TypeScript — Document retrieval and streaming chat
+# LangChain TypeScript
 
-Search documents with keyword and vector rankings, stream chat replies and call typed functions in Node.js. This independent library follows selected LangChain JavaScript conventions.
+Find passages in your documents by keyword, vector similarity or a mix of both. This independent Node.js library also supports streaming chat and typed function calls. It follows selected LangChain JavaScript conventions.
 
 Node.js 22.15+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/langchain-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/langchain-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
-Run the [offline search example](examples/search.mjs) from the repository root.
+Try asking a coffee handbook how to store beans. From the repository root, run the [offline search](examples/search.mjs).
 
 ```sh
 npm ci
@@ -14,7 +14,7 @@ npm run build
 node examples/search.mjs "How should I keep coffee beans?"
 ```
 
-The first match identifies the source and returns its storage advice.
+The search combines keyword and vector rankings. The best match comes from the handbook’s `storage` section.
 
 ```text
 [storage] Keep coffee beans in an airtight container away from sunlight.
@@ -22,7 +22,7 @@ The first match identifies the source and returns its storage advice.
 
 ## Search your own documents
 
-Save this as `search.mts` in the built checkout and run `node --experimental-strip-types search.mts`. The first result gives the storage tip.
+For a keyword-only search, give `BM25Retriever.fromDocuments` a list of documents. Save this as `search.mts` in the same directory and run `node --experimental-strip-types search.mts`.
 
 ```ts
 import { BM25Retriever, Document } from 'langchain-typescript';
@@ -34,6 +34,8 @@ const search = BM25Retriever.fromDocuments([
 const [hit] = await search.invoke('coffee beans');
 console.log(hit.pageContent);
 ```
+
+The top match is `Keep coffee beans in an airtight container.` Try changing the query to `filter` to find the brewing tip.
 
 ## Guides
 

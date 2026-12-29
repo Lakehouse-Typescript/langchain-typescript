@@ -82,6 +82,47 @@ This prints `hours Saturday hours are 10 AM to 4 PM.` To search just the members
 
 For a complete retrieval and generation example, run `node examples/retrieval.mjs` with Ollama serving `all-minilm` and `qwen2.5:0.5b`. The example prints the selected source before the answer. Set `OLLAMA_HOST`, `EMBEDDING_MODEL`, and `CHAT_MODEL` to choose your endpoint and models.
 
+### Use float32 embeddings
+
+Set `encodingFormat` to `'base64'` for an OpenAI-compatible endpoint that serves little-endian float32 vectors. This example uses a LiteLLM gateway with an embedding alias called `mini`.
+
+```ts
+import { Document, MemoryVectorStore, OpenAIEmbeddings } from 'langchain-typescript';
+
+const model = new OpenAIEmbeddings({
+  model: 'mini',
+  baseURL: 'http://127.0.0.1:4000/v1',
+  encodingFormat: 'base64',
+});
+const docs = [
+  new Document({ id: '9007199254740993', pageContent: 'Printed receipt' }),
+  new Document({ id: '9007199254740994', pageContent: 'Return label' }),
+];
+const rows = await model.embedDocumentsFloat32(docs.map((doc) => doc.pageContent));
+const store = new MemoryVectorStore(model);
+await store.addVectors(rows, docs);
+const query = await model.embedQueryFloat32('Where is my receipt?');
+const hits = await store.similaritySearchVectorWithScore(query, 1);
+console.log(hits[0]?.[0].id);
+```
+
+The float32 methods return a separate `Float32Array` for each text. The regular `embedDocuments` and `embedQuery` methods return arrays of numbers with either encoding. JSON numbers remain the default on the wire. `OllamaEmbeddings` also offers the float32 methods using its native JSON endpoint.
+
+Both clients send repeated texts once per call and restore every position in input order. Choose `deduplicate: false` to send each occurrence to the model. Use `CacheBackedEmbeddings` for reuse across separate calls.
+
+## Rerank close matches
+
+Fetch a wider shortlist from your vector index, then call `rerankByCosine` with the original embeddings from the same snapshot. The function uses double precision for scoring, returns pairs of the original hit and its new score, and keeps input order for ties. The shortlist defines the candidates. A zero vector scores zero.
+
+```ts
+import { rerankByCosine } from 'langchain-typescript';
+
+const original = [Float32Array.of(0.1842293, 0.7436627), Float32Array.of(0.1841954, 0.7435666)];
+const hits = [{ row: 1 }, { row: 0 }];
+const best = rerankByCosine(original[0]!, hits, (hit) => original[hit.row]!, 1);
+console.log(best[0]?.[0].row); // 0
+```
+
 ## Call a typed function
 
 Use Zod 4 to describe the input. The same schema supplies the model's tool definition and validates arguments before the handler runs. Import Zod directly in your application with `npm install zod`.
