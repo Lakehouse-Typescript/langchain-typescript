@@ -32,6 +32,43 @@ interface Candidate extends Row {
   score: number;
 }
 
+function snapshot(rows: Row[]): string {
+  try {
+    return JSON.stringify({ version: 1, rows });
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    // Only a snapshot carrying bigints needs the tagged format. Doubling a
+    // leading tilde distinguishes ordinary text from an integer of any width.
+    return JSON.stringify({ version: 2, rows }, (_, value: unknown) => {
+      if (typeof value === 'bigint') return '~' + value;
+      return typeof value === 'string' && value.startsWith('~') ? '~' + value : value;
+    });
+  }
+}
+
+function restoreTags(value: unknown): unknown {
+  if (typeof value === 'string' && value.startsWith('~')) {
+    if (value.startsWith('~~')) return value.slice(1);
+    if (!/^~(?:0|-?[1-9]\d*)$/.test(value)) throw new Error('Invalid stored bigint');
+    return BigInt(value.slice(1));
+  }
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) value[i] = restoreTags(value[i]);
+  } else if (record(value)) {
+    for (const key of Object.keys(value)) value[key] = restoreTags(value[key]);
+  }
+  return value;
+}
+
+// Saved vectors are already normalized. Running normalization a second time
+// can change their last bits and exclude a self match at scoreThreshold 1.
+function restoredVector(vector: number[]) {
+  let squared = 0;
+  for (const x of vector) squared += x * x;
+  if (Math.abs(1 - squared) <= Number.EPSILON * vector.length * 2) return vector;
+  return normalize(vector);
+}
+
 function dot(a: number[], b: number[]) {
   let sum = 0;
   for (let i = 0; i < a.length; i++) sum += a[i]! * b[i]!;
@@ -272,7 +309,7 @@ export class MemoryVectorStore {
   }
   async save(path: string) {
     const tmp = path + '.' + randomUUID() + '.tmp';
-    const data = JSON.stringify({ version: 1, rows: [...this.rows.values()] });
+    const data = snapshot([...this.rows.values()]);
     try {
       await writeFile(tmp, data, { flag: 'wx', mode: 0o600 });
       await rename(tmp, path);
@@ -282,27 +319,34 @@ export class MemoryVectorStore {
   }
   static async load(path: string, embeddings: EmbeddingsInterface) {
     const payload: unknown = JSON.parse(await readFile(path, 'utf8'));
-    if (!record(payload) || payload.version !== 1 || !Array.isArray(payload.rows))
+    if (
+      !record(payload) ||
+      (payload.version !== 1 && payload.version !== 2) ||
+      !Array.isArray(payload.rows)
+    )
       throw new Error('Invalid vector store file');
-    const docs: Document[] = [],
-      vectors: unknown[] = [];
+    const store = new MemoryVectorStore(embeddings);
     for (const row of payload.rows) {
+      if (!record(row)) throw new Error('Invalid stored document');
+      const doc = payload.version === 2 ? restoreTags(row.doc) : row.doc;
       if (
-        !record(row) ||
-        !record(row.doc) ||
-        typeof row.doc.pageContent !== 'string' ||
-        typeof row.doc.id !== 'string' ||
-        !record(row.doc.metadata)
+        !record(doc) ||
+        typeof doc.pageContent !== 'string' ||
+        typeof doc.id !== 'string' ||
+        !doc.id ||
+        store.rows.has(doc.id) ||
+        !record(doc.metadata)
       )
         throw new Error('Invalid stored document');
-      docs.push(
-        new Document({ id: row.doc.id, pageContent: row.doc.pageContent, metadata: row.doc.metadata }),
-      );
-      vectors.push(row.vector);
+      const values = [row.vector];
+      validateVectors(values, 1, store.dimensions);
+      const vector = values[0]!;
+      store.dimensions ??= vector.length;
+      store.rows.set(doc.id, {
+        doc: new Document({ id: doc.id, pageContent: doc.pageContent, metadata: doc.metadata }),
+        vector: restoredVector(vector),
+      });
     }
-    validateVectors(vectors, docs.length);
-    const store = new MemoryVectorStore(embeddings);
-    await store.addVectors(vectors, docs);
     return store;
   }
 }
