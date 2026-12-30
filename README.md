@@ -2,7 +2,7 @@
 
 Find passages in your documents by keyword, vector similarity or a mix of both. This independent Node.js library also supports streaming chat and typed function calls. It follows selected LangChain JavaScript conventions.
 
-Node.js 22.15+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/langchain-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/langchain-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 22.15+ · [Quick start](#quick-start) · [Next step](#read-a-streamed-reply) · [Features](https://github.com/Lakehouse-Typescript/langchain-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/langchain-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
@@ -36,6 +36,10 @@ console.log(hit.pageContent);
 ```
 
 The top match is `Keep coffee beans in an airtight container.` Try changing the query to `filter` to find the brewing tip.
+
+## Read a streamed reply
+
+The [local streaming example](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/docs/guides/independent-packages.md#stream-a-chat-response) splits a response into single bytes. Compare the final text, `Zürich, 東京`, when the client reads it directly and through a proxy.
 
 ## Guides
 
