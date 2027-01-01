@@ -101,6 +101,7 @@
     "GUIDE.md"
   ],
   "scripts": {
+    "demo": "npm run build && node examples/search.mjs",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.check.json",
     "test": "npm run build && node --test test/*.test.mjs",

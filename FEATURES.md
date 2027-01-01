@@ -1,5 +1,9 @@
 # API guide
 
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [Guide](GUIDE.md)
+
+[Composition](#composition) · [Models and tools](#models-and-tools) · [Storage](#storage) · [Retrieval](#retrieval) · [Local verification](#local-verification)
+
 Import public APIs from `langchain-typescript` or use the focused entry points listed below. The runtime uses Node.js built-ins, Zod for typed schemas, and Ajv for JSON Schema. Reference packages run separately during comparison checks.
 
 ## Composition

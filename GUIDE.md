@@ -1,6 +1,6 @@
 # Document retrieval, chat models and typed tools
 
-[Project overview and quick start](README.md)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [Features](FEATURES.md)
 
 - [Use a local build](#use-a-local-build)
 - [Stream a reply](#stream-a-reply)

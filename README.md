@@ -2,7 +2,7 @@
 
 Find passages in your documents by keyword, vector similarity or a mix of both. This independent Node.js library also supports streaming chat and typed function calls. It follows selected LangChain JavaScript conventions.
 
-Node.js 22.15+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [Next step](#read-a-streamed-reply) · [Features](https://github.com/Lakehouse-Typescript/langchain-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/langchain-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 22.15+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [Read a streamed reply](#read-a-streamed-reply) · [Features](https://github.com/Lakehouse-Typescript/langchain-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/langchain-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
@@ -41,9 +41,13 @@ The top match is `Keep coffee beans in an airtight container.` Try changing the 
 
 The [local streaming example](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs/blob/main/docs/guides/independent-packages.md#stream-a-chat-response) splits a response into single bytes. Compare the final text, `Zürich, 東京`, when the client reads it directly and through a proxy.
 
+## Run the example locally
+
+From the repository root, run `npm run demo` after installing dependencies to try the [local example](examples/search.mjs). The first result explains how to store coffee beans.
+
 ## Install from source
 
-From the repository root, install this checkout in a temporary project. The last command imports `BM25Retriever` from the archive and prints its name.
+Run these commands from the repository root to test the package in a temporary project. The final command prints `BM25Retriever`, confirming that the installed package exports it.
 
 ```sh
 npm install
