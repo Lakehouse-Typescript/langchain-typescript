@@ -149,7 +149,7 @@ export class MessagesPlaceholder {
   }
 }
 
-type MessageSpec =
+export type MessageSpec =
   BaseMessage | MessagesPlaceholder | ChatPromptTemplate | readonly [Role | 'placeholder', string] | string;
 type TemplatePart =
   BaseMessage | MessagesPlaceholder | ChatPromptTemplate | { role: Role; prompt: PromptTemplate };

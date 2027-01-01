@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import {
   AIMessage,
+  filterMessages,
+  mapChatMessagesToStoredMessages,
   BaseMessage,
   ChatModel,
   ChatOllama,
@@ -24,6 +26,11 @@ import {
 } from 'langchain-typescript';
 
 function expect<T>(_value: T): void {}
+const replies = [new AIMessage('hello')] as const;
+expect<AIMessage[]>(filterMessages(replies, { includeTypes: ['ai'] as const }));
+mapChatMessagesToStoredMessages(replies);
+// @ts-expect-error Filter names come from the supported message types.
+filterMessages(replies, { excludeTypes: ['reply'] });
 const shortlist = [{ id: 9_007_199_254_740_993n, row: Float32Array.of(1, 2) }];
 expect<[(typeof shortlist)[number], number][]>(rerankByCosine([1, 2], shortlist, (hit) => hit.row, 1));
 const model = new ChatOllama({ model: 'tiny' });

@@ -233,30 +233,31 @@ export function isToolMessage(m: unknown): m is ToolMessage {
 export function isAIMessageChunk(m: unknown): m is AIMessageChunk {
   return m instanceof AIMessageChunk;
 }
-export function mapChatMessagesToStoredMessages(messages: BaseMessage[]): StoredMessage[] {
+export function mapChatMessagesToStoredMessages(messages: readonly BaseMessage[]): StoredMessage[] {
   return messages.map((m) => m.toDict());
 }
-export function mapStoredMessagesToChatMessages(messages: StoredMessage[]): BaseMessage[] {
+export function mapStoredMessagesToChatMessages(messages: readonly StoredMessage[]): BaseMessage[] {
   return messages.map(({ type, data }) => coerceMessageLikeToMessage({ ...data, type }));
 }
-export function cloneMessages(messages: BaseMessage[]): BaseMessage[] {
+export function cloneMessages(messages: readonly BaseMessage[]): BaseMessage[] {
   return mapStoredMessagesToChatMessages(structuredClone(mapChatMessagesToStoredMessages(messages)));
 }
-export function getBufferString(messages: BaseMessage[], humanPrefix = 'Human', aiPrefix = 'AI') {
+export function getBufferString(messages: readonly BaseMessage[], humanPrefix = 'Human', aiPrefix = 'AI') {
   const labels = { human: humanPrefix, ai: aiPrefix, system: 'System', tool: 'Tool' };
   return messages.map((m) => `${labels[m.type]}: ${m.text}`).join('\n');
 }
-export function filterMessages(
-  messages: BaseMessage[],
-  options: {
-    includeTypes?: MessageType[];
-    excludeTypes?: MessageType[];
-    includeNames?: string[];
-    excludeNames?: string[];
-    includeIds?: string[];
-    excludeIds?: string[];
-  } = {},
-) {
+export interface FilterMessagesOptions {
+  includeTypes?: readonly MessageType[];
+  excludeTypes?: readonly MessageType[];
+  includeNames?: readonly string[];
+  excludeNames?: readonly string[];
+  includeIds?: readonly string[];
+  excludeIds?: readonly string[];
+}
+export function filterMessages<M extends BaseMessage>(
+  messages: readonly M[],
+  options: FilterMessagesOptions = {},
+): M[] {
   const { includeTypes, excludeTypes, includeNames, excludeNames, includeIds, excludeIds } = options;
   return messages.filter((m) => {
     if (excludeTypes?.includes(m.type) || excludeNames?.includes(m.name!) || excludeIds?.includes(m.id!))

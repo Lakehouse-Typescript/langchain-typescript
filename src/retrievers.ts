@@ -14,7 +14,7 @@ export abstract class BaseRetriever extends Runnable<string, Document[]> {
   }
 }
 
-interface BM25Options {
+export interface BM25Options {
   k?: number;
   k1?: number;
   b?: number;

@@ -59,7 +59,7 @@ export async function createHistoryAwareRetriever({
   });
 }
 type RetrievalResult<T> = RetrievalInput & { context: Document[]; answer: T };
-type RetrievalOptions<T> = {
+export type RetrievalOptions<T> = {
   retriever: BaseRetriever | Runnable<RetrievalInput, Document[], unknown>;
   combineDocsChain: Runnable<Dict, T>;
 };

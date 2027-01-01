@@ -33,7 +33,7 @@ export type RunnableLike<I, O, C = O> = Runnable<I, O, C> | RunnableFunc<I, O>;
 type Steps<I, O> = { [K in keyof O]: RunnableLike<I, O[K], unknown> };
 type AnyStep = Runnable<any, any, any>;
 type BatchOptions = { returnExceptions?: boolean };
-type EventOptions = RunnableConfig & {
+export type EventOptions = RunnableConfig & {
   version?: 'v2';
   includeNames?: string[];
   includeTypes?: RunType[];
