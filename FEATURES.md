@@ -61,7 +61,7 @@ Call `tool.invoke(args)` for a typed return value. An invocation with `{ type: '
 
 Set `configurable.thread_id` for a saved conversation. `MemorySaver` keeps snapshots in the process. `FileSaver(directory)` stores one JSON file per thread using atomic replacement. Use IDs of 1–170 UTF-8 bytes and a directory private to the application. The file lock coordinates writers inside one Node.js process. For multiple processes, implement `Checkpointer` with coordination in shared storage.
 
-Turns save on successful completion. Consume the whole stream to commit a turn. A failed or interrupted turn leaves the previous conversation available. External actions have their own lifecycle, so use idempotent handlers for repeatable operations. `getState(config)` reads a snapshot, and `deleteThread(id)` clears it. `RunnableWithMessageHistory` uses `configurable.sessionId` to wrap a prompt or chain with a separate history store.
+Turns save on successful completion. Consume the whole stream to commit a turn. The previous conversation stays available until a turn finishes successfully. External actions have their own lifecycle, so use idempotent handlers for repeatable operations. `getState(config)` reads a snapshot, and `deleteThread(id)` clears it. `RunnableWithMessageHistory` uses `configurable.sessionId` to wrap a prompt or chain with a separate history store.
 
 ## Retrieval
 
