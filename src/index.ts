@@ -1,16 +1,189 @@
-export * from './runnables.js';
-export * from './messages.js';
-export * from './prompts.js';
-export * from './output_parsers.js';
-export * from './chat_models.js';
-export * from './providers.js';
-export * from './tools.js';
-export * from './loop.js';
-export * from './history.js';
-export * from './documents.js';
-export * from './text_splitter.js';
-export * from './embeddings.js';
-export * from './retrievers.js';
-export * from './vectorstores.js';
-export * from './chains.js';
+export {
+  collect,
+  concat,
+  mergeConfigs,
+  Runnable,
+  RunnableBranch,
+  RunnableGenerator,
+  RunnableLambda,
+  RunnableMap,
+  RunnableParallel,
+  RunnablePassthrough,
+  RunnableSequence,
+  type Awaitable,
+  type Callback,
+  type Dict,
+  type EventOptions,
+  type RetryOptions,
+  type RunnableConfig,
+  type RunnableFunc,
+  type RunnableLike,
+  type RunType,
+  type StreamEvent,
+} from './runnables.js';
+export {
+  AIMessage,
+  AIMessageChunk,
+  BaseMessage,
+  cloneMessages,
+  coerceMessageLikeToMessage,
+  countTokensApproximately,
+  filterMessages,
+  getBufferString,
+  HumanMessage,
+  isAIMessage,
+  isAIMessageChunk,
+  isBaseMessage,
+  isHumanMessage,
+  isSystemMessage,
+  isToolMessage,
+  mapChatMessagesToStoredMessages,
+  mapStoredMessagesToChatMessages,
+  parseToolArguments,
+  SystemMessage,
+  ToolMessage,
+  trimMessages,
+  type AIMessageFields,
+  type BaseMessageLike,
+  type FilterMessagesOptions,
+  type MessageContent,
+  type MessageFields,
+  type MessageLike,
+  type MessageType,
+  type Role,
+  type StoredMessage,
+  type ToolCall,
+  type ToolCallChunk,
+  type ToolMessageFields,
+  type TrimMessagesFields,
+  type UsageMetadata,
+} from './messages.js';
+export {
+  ChatPromptTemplate,
+  ChatPromptValue,
+  MessagesPlaceholder,
+  PromptTemplate,
+  StringPromptValue,
+  toMessages,
+  type ChatInput,
+  type MessageSpec,
+  type PartialValues,
+  type PromptValue,
+} from './prompts.js';
+export {
+  BaseOutputParser,
+  BytesOutputParser,
+  CommaSeparatedListOutputParser,
+  JsonOutputParser,
+  ListOutputParser,
+  MarkdownListOutputParser,
+  NumberedListOutputParser,
+  OutputParserException,
+  parseJsonMarkdown,
+  parsePartialJson,
+  StringOutputParser,
+  StructuredOutputParser,
+} from './output_parsers.js';
+export {
+  BaseChatModel,
+  ChatModel,
+  FakeListChatModel,
+  type ModelConfig,
+  type ModelOptions,
+  type StructuredOptions,
+} from './chat_models.js';
+export {
+  ChatOllama,
+  ChatOpenAI,
+  initChatModel,
+  ModelHTTPError,
+  type ChatModelOptions,
+  type Connection,
+  type OllamaOptions,
+  type OpenAIOptions,
+} from './providers.js';
+export {
+  createRetrieverTool,
+  StructuredTool,
+  tool,
+  ToolInputError,
+  type AnyTool,
+  type ToolDefinition,
+  type ToolOptions,
+  type ToolRuntime,
+} from './tools.js';
+export {
+  createAgent,
+  IterationLimitError,
+  ToolLoop,
+  type ConversationInput,
+  type ConversationState,
+  type ConversationStream,
+  type LoopOptions,
+  type MessageUpdate,
+  type StepUpdate,
+} from './loop.js';
+export {
+  ChatMessageHistory,
+  FileSaver,
+  InMemoryChatMessageHistory,
+  MemorySaver,
+  RunnableWithMessageHistory,
+  type BaseChatMessageHistory,
+  type Checkpointer,
+  type HistoryOptions,
+} from './history.js';
+export {
+  BaseDocumentLoader,
+  copyDocument,
+  DirectoryLoader,
+  Document,
+  JSONLoader,
+  TextLoader,
+  type DocumentInput,
+} from './documents.js';
+export {
+  CharacterTextSplitter,
+  MarkdownTextSplitter,
+  RecursiveCharacterTextSplitter,
+  TextSplitter,
+  type SplitterOptions,
+} from './text_splitter.js';
+export {
+  CacheBackedEmbeddings,
+  HashEmbeddings,
+  normalize,
+  OllamaEmbeddings,
+  OpenAIEmbeddings,
+  tokenize,
+  validateVectors,
+  type EmbeddingOptions,
+  type EmbeddingsInterface,
+  type EmbeddingVector,
+  type OpenAIEmbeddingOptions,
+} from './embeddings.js';
+export {
+  BaseRetriever,
+  BM25Retriever,
+  EnsembleRetriever,
+  type BM25Options,
+  type EnsembleOptions,
+} from './retrievers.js';
+export {
+  cosineSimilarity,
+  MemoryVectorStore,
+  rerankByCosine,
+  VectorStoreRetriever,
+  type DocumentFilter,
+  type MMRSettings,
+  type RetrieverOptions,
+  type SearchOptions,
+} from './vectorstores.js';
+export {
+  createHistoryAwareRetriever,
+  createRetrievalChain,
+  createStuffDocumentsChain,
+  type RetrievalInput,
+  type RetrievalOptions,
+} from './chains.js';
 export type { Schema, SchemaInput, InferSchema } from './schema.js';

@@ -1,4 +1,4 @@
-# LangChain TypeScript
+# LangChain TypeScript - Build streaming chat with document retrieval
 
 Find passages in your documents by keyword, vector similarity or a mix of both. This independent Node.js library also supports streaming chat and typed function calls. It follows selected LangChain JavaScript conventions.
 
