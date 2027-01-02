@@ -248,6 +248,20 @@ export class MemoryVectorStore {
     let cutoff = -Infinity;
     // A filter callback can write to the store while ranking is in progress.
     const rows = typeof filter === 'function' ? [...this.rows.values()] : this.rows.values();
+    if (k === 1) {
+      // Keep the first match on ties and allocate only the final candidate.
+      let best: Row | undefined;
+      let bestScore = -Infinity;
+      for (const row of rows) {
+        if (matches && !matches(row.doc)) continue;
+        const score = dot(vector, row.vector);
+        if (score >= threshold && score > bestScore) {
+          best = row;
+          bestScore = score;
+        }
+      }
+      return best ? [{ ...best, score: bestScore }] : [];
+    }
     for (const row of rows) {
       if (matches && !matches(row.doc)) continue;
       const score = dot(vector, row.vector);
